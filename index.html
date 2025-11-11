@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewpoint" content="width=device-width, initial-scale=1.0">
+    <title>My home</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@100..900&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            height: 100vh;
+            background-color: #f2f2f2;
+            /* #363636*/
+            margin: 0;
+        }
+
+        .typing-text {
+            font-family: "Noto Sans KR", sans-serif;
+            font-weight: 700;
+            font-style: normal;
+            color: #0d0d0d;
+            font-size: 2rem;
+
+            border-right: 3px solid #0d0d0d;
+            white-space: nowrap;
+            overflow: hidden;
+
+            width: 0;
+            animation: blink .5s infinite;
+
+        }
+
+        @keyframes blink {
+            50% {
+                border-color: transparent
+            }
+        }
+
+        #line1 {
+            /* typing1: 1.5초 동안 17스텝으로 타이핑 (forwards: 끝난 상태 유지)
+              blink: 0.5초 간격으로 3번 (1.5초) 실행 후 멈춤
+              hide-cursor: 1.5초 뒤에 커서(border) 숨김 */
+            animation: typing1 2.0s steps(30) forwards,
+                blink .5s 2 step-end,
+                hide-cursor .5s 2.0s forwards;
+        }
+
+        @keyframes typing1 {
+            from {
+                width: 0;
+            }
+
+            to {
+                width: 26.5ch;
+            }
+        }
+
+        #line2 {
+            visibility: hidden;
+
+            /* [모든 애니메이션에 1.5s 딜레이 적용]
+              reveal: 1.5초 뒤에 보이게 함
+              typing2: 1.5초 뒤에 1.5초 동안 18스텝 타이핑
+              blink: 1.5초 뒤에 깜빡임 무한 시작*/
+            animation: reveal 0s 2.0s forwards,
+                typing2 1.0s steps(7) 1.5s forwards,
+                blink .5s infinite 1.0s;
+        }
+
+        @keyframes typing2 {
+            from {
+                width: 0;
+            }
+
+            to {
+                width: 6.5ch;
+            }
+        }
+
+        @keyframes hide-cursor {
+            to {
+                border-color: transparent;
+            }
+        }
+
+        @keyframes reveal {
+            to {
+                visibility: visible;
+            }
+        }
+
+        .typing-group {
+            text-decoration: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .highlight {
+            color: #3071f2;
+        }
+    </style>
+</head>
+
+<body>
+    <div>
+        <a class="typing-group" href="main.html">
+            <p class="typing-text" id="line1"><span class="highlight">Coder.</span> Bringing Ideas to Reality. </p>
+            <p class="typing-text" id="line2"><span class="highlight">Dive</span> in.</p>
+        </a>
+    </div>
+</body>
+
+</html>

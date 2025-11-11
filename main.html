@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hyun's Portfolio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@100..900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f2f2f2; /* [수정] 배경색 */
+            color: #0d0d0d; /* [수정] 기본 글자색 */
+            font-family: Arial, sans-serif;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .profile-container {
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 3.5rem;
+            font-weight: 500;
+            margin-bottom: 3rem;
+            color: #0d0d0d; /* [수정] h1 글자색도 통일 */
+        }
+
+        .profile-grid {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+        }
+
+        .profile-item {
+            text-decoration: none;
+            color: #0d0d0d; /* [수정] 글자색 */
+            width: 150px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .profile-icon {
+            width: 150px;
+            height: 150px;
+            border-radius: 8px;
+            margin-bottom: 0.8rem;
+            background-size: cover;
+            background-position: center;
+            border: 4px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .profile-item:hover {
+            color: #0d0d0d; /* [수정] 호버 색상도 기본 글자색으로 */
+        }
+
+        .profile-item:hover .profile-icon {
+            transform: scale(1.05);
+            border-color: #0d0d0d; /* [수정] 호버 테두리색도 기본 글자색으로 */
+        }
+
+        .profile-name {
+            font-size: 1.3rem;
+            display: block;
+        }
+
+        /* 아이콘 배경색은 그대로 둠 (하이라이트 개념으로 이해) */
+        #icon-me { background-color: #3071f2; }
+        #icon-p1 { background-color: #3071f2; }
+        #icon-p2 { background-color: #79baf2; }
+        #icon-p3 { background-color: #79baf2; }
+        #icon-p4 { background-color: #79baf2; }
+
+        .manage-button {
+            margin-top: 5rem;
+            background: transparent;
+            border: 1px solid grey;
+            color: grey;
+            padding: 0.7rem 1.5rem;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: #f2f2f2; /* [수정] 모달 배경색 */
+            border-radius: 8px;
+            width: 75%;
+            max-width: 1500px;
+            height: 80vh;
+            overflow-y: auto;
+            position: relative;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+        .modal-content::-webkit-scrollbar {
+            display: none; 
+        }
+
+        .close-button {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 2.5rem;
+            color: #0d0d0d; /* [수정] 닫기 버튼 색 */
+            cursor: pointer;
+            z-index: 1010;
+        }
+
+        /* About Me 모달 내부 */
+        .modal-content .panel-box {
+            display: flex;
+            flex-direction: row;
+            width: 100%;
+            padding: 3rem;
+            box-sizing: border-box;
+        }
+        .modal-content .image-panel-left { width: 35%; display: flex; justify-content: center; align-items: flex-start; position: relative; }
+        .modal-content .txt-panel-right { width: 65%; display: flex; flex-direction: row; justify-content: space-around; align-items: flex-start; position: relative; box-sizing: border-box; }
+        .modal-content .its_me { width: 90%; max-width: 450px; border: 10px inset whitesmoke; z-index: 1; opacity: 0; position: sticky; top: 3rem;}
+        /*화살은 일단 보류
+        .modal-content .arrow-container { position: absolute; top: -5%; left: 50%; z-index: 2; width: 0; overflow: hidden; opacity: 0; }
+        .modal-content .arrow { width: 360px; max-width: 360px; max-height: 300px; display: block; }
+        화살은 일단 보류*/
+        .modal-content .info-column { flex-basis: 50%; display: flex; flex-direction: column; padding: 0 30px; box-sizing: border-box; }
+        .modal-content .info-block { font-family: "Hi Melody", sans-serif; color: #555555; /* [수정] 글자색 */ font-size: 1.0rem; opacity: 0; }
+        .modal-content .info-column p { margin: 5px 0; }
+        .modal-content .name { font-size: 2.0rem; font-weight: 700; margin-bottom: 20px; color: #0d0d0d; margin-top: 0; } /* 하이라이트 유지 */
+        .modal-content .heading { font-size: 1.5rem; font-weight: 700; color: #0d0d0d; margin-bottom: 10px; } /* 하이라이트 유지 */
+        .modal-content .heighlight, .modal-content .highlight { color: #0d0d0d; font-weight: 700; font-size: 2.0rem; } /* 하이라이트 유지 */
+
+        /* About Me 애니메이션 */
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes wipeLtr { from { opacity: 1; width: 0; } to { opacity: 1; width: 360px; } }
+        .modal-open .its_me { animation: fadeIn 0.5s 0.2s forwards; }
+        /* .modal-open .arrow-container { animation: wipeLtr 0.5s 0.7s forwards; } 화살은 보류!*/
+        .modal-open #block1 { animation: fadeIn 0.5s 1.2s forwards; }
+        .modal-open #block2 { animation: fadeIn 0.5s 1.5s forwards; }
+        .modal-open #block3 { animation: fadeIn 0.5s 1.2s forwards; }
+        .modal-open #block4 { animation: fadeIn 0.5s 1.5s forwards; }
+
+        /* 공통 프로젝트 모달 스타일 */
+        .project-wrapper { display: flex; flex-direction: row; padding: 3rem; gap: 2.5rem; font-family: "Hi Melody", sans-serif; color: #0d0d0d; /* [수정] 글자색 */ }
+        .project-visual { flex: 4; text-align: center; }
+        .project-info { flex: 6; }
+        .project-visual .screenshot { width: 100%; border-radius: 8px; border: none; margin-bottom: 2rem; }
+        .project-visual .qrcode { width: 70%; max-width: 200px; border-radius: 8px; }
+        .project-visual .qr-link { font-size: 1.2rem; color: #0d0d0d; /* [수정] 글자색 */ text-decoration: none; display: block; margin-top: 5px; }
+        .project-visual .qr-link:hover { color: #A67C00; text-decoration: underline; } /* 하이라이트 유지 */
+        .project-visual p { font-size: 1.2rem; color: #555; /* [수정] #BDBDBD에서 #555로 변경, 어두운 배경에 맞춤*/ } 
+        .project-info h1 { font-size: 3.2rem; color: #0d0d0d; /* [수정] 글자색 */ margin: 0 0 0.5rem 0;}
+        .project-info .subtitle { font-size: 1.5rem; color: #79baf2; margin: 0 0 2rem 0; font-weight: 700; } /* 하이라이트 유지 */
+        .project-info p, .project-info ul { font-size: 1.0rem; line-height: 1.6; color: #555555; /* [수정] 글자색 */ }
+        .project-info ul { padding-left: 20px; margin-top: 0; }
+        .project-info ul b { color: #0d0d0d; font-weight: 700; } /* 하이라이트 유지 */
+        .tech-tags span { display: inline-block; background-color: #333; color: #eee; padding: 5px 12px; border-radius: 15px; font-size: 1.1rem; margin: 4px; }
+        .github-link { color: #4dabf7; font-size: 1.3rem; text-decoration: none; } /* 하이라이트 유지 */
+        .github-link:hover { text-decoration: underline; }
+
+        /* 공통 모달 탐색 메뉴 */
+        .modal-nav {
+            position: fixed;
+            right: 2%;
+            top: 50%;
+            transform: translateY(-50%);
+            display: none;
+            flex-direction: column;
+            gap: 10px;
+            z-index: 2000;
+        }
+        .modal-nav button {
+            background-color: #79baf2; /* 하이라이트 유지 */
+            color: #f2f2f2; /* [수정] 배경색 */
+            border: 2px solid #f2f2f2; /* [수정] 배경색 */
+            padding: 0.5rem 1rem;
+            font-family: "Hi Melody", sans-serif;
+            font-size: 1.2rem;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .modal-nav button.active,
+        .modal-nav button:hover {
+            background-color: #f2f2f2; /* [수정] 배경색 */
+            color: #79baf2; /* 하이라이트 유지 */
+            border-color: #0d0d0d; /* 하이라이트 유지 */
+            transform: scale(1.05);
+        }
+                
+        /* 'K-Means' 텍스트를 클릭 가능하게 */
+        .clickable-heading {
+            color: #2e83f2; /* 하이라이트 유지 */
+            text-decoration: underline;
+            cursor: pointer;
+        }
+        .clickable-heading:hover {
+            color: #0d0d0d; /* [수정] 기본 텍스트 색 */
+        }
+
+        /* K-Means 모달은 더 작게 만듦 */
+        .modal-content.modal-small {
+            max-width: 800px; /* 더 작은 최대 너비 */
+            height: auto; /* 내용물에 따라 높이 조절 */
+            max-height: 75vh; /* 화면보다 커지진 않게 */
+        }
+        
+        /* K-Means 모달 내부 텍스트 스타일 */
+        .info-wrapper {
+            padding: 2rem 3rem;
+            font-family: "Hi Melody", sans-serif;
+            color: #555555; /* */
+            font-size: 1.0rem;
+            line-height: 1.7;
+        }
+        /*제목*/
+        .info-wrapper h2 {
+            color: #0d0d0d; 
+            font-size: 1.5rem;
+            margin-top: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+        .info-wrapper ul {
+            padding-left: 20px;
+        }
+        .info-wrapper b {
+            color: #0d0d0d; 
+        }
+
+        .power {
+            color: #3071f2 !important;
+            font-size: 1.15rem !important;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="profile-container">
+        <h1>Explore My Work.</h1>
+        <div class="profile-grid">
+            <div class="profile-item" id="open-modal-btn">
+                <div class="profile-icon" id="icon-me"></div>
+                <span class="profile-name">About Me</span>
+            </div>
+            <div class="profile-item" id="open-ddackdae-btn">
+                <div class="profile-icon" id="icon-p1"></div>
+                <span class="profile-name">DDackDae</span>
+            </div>
+            <div class="profile-item" id="open-cluster-btn">
+                <div class="profile-icon" id="icon-p2"></div>
+                <span class="profile-name">k-means</span>
+            </div>
+            <div class="profile-item" id="open-io-btn">
+                <div class="profile-icon" id="icon-p3"></div>
+                <span class="profile-name">I/O Directory</span>
+            </div>
+            <div class="profile-item" id="open-email-btn">
+                <div class="profile-icon" id="icon-p4"></div>
+                <span class="profile-name">Email Sorting</span>
+            </div>
+        </div>
+        <button class="manage-button">Pick Me♡</button>
+    </div>
+
+    <div class="modal-overlay" id="about-me-modal">
+        <div class="modal-content">
+            <span class="close-button" id="close-modal-btn">&times;</span>
+            <div class="panel-box">
+                <div class="image-panel-left">
+                    <img class="its_me" src="img/its_me.png">
+                    </div>
+                <div class="txt-panel-right">
+                    <div class="info-column">
+                        <div class="info-block" id="block1">
+                            <p class="name">백 현 철</span></p>
+                        </div>
+                        <div class="info-block" id="block2"><br>
+                            <p class="heading">연락처</span></p>
+                            <p>010-9290-1734</p>
+                            <p>dandybears@naver.com</p><br>
+                            <p class="heading">학력 정보</p>
+                            <p>울산대학교 경제학과</p>
+                            <p>폴리텍대학교 아산캠퍼스 <br>프로그래밍 전문가 과정</p>
+                            <br>
+                            <p class="heading">=======&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;  TOOL</p><br>
+                            <p class="heading">프로그램언어</p>
+                            <p><span class="power">C</span>, <span class="power">C++</span>, Python, Java, <span class="power">JS</span>...</p><br>
+                            <p class="heading">프레임워크</p>
+                            <p><span class="power">Node.js</span>, Flask, Tensor, PyTorch...</p>
+
+                        </div>
+                    </div>
+                    <div class="info-column">
+                        <div class="info-block" id="block3">
+                            <p class="name"> </p><br><br><br>
+                        </div>
+                        <div class="info-block" id="block4">
+                            <p class="heading">개인 프로젝트</p>
+                            <p>k-means 분류 알고리즘</p>
+                            <p>파일 영속성 콘솔 주소록</p>
+                            <p><span class="power">딱밤 대학교</span></p> <br>
+                            <p class="heading">팀 프로젝트</p>
+                            <p><span class="power">머신러닝 기반 이메일 분류</span></p><br><br>
+                            <p class="heading">=======</p><br>
+                            <p class="heading">데이터베이스관리</p>
+                            <p><span class="power">Microsoft MSSQL</span></p><p>Oracle MYSQL ...</p><br>
+                            <p class="heading">머신러닝</p>
+                            <p>logistic regression, SVM, Decision Tree, GBMS, K-means, Random Forest, <br>Regression...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="ddackdae-modal">
+        <div class="modal-content">
+            <span class="close-button" id="close-ddackdae-btn">&times;</span>
+            <div class="project-wrapper">
+                <div class="project-visual">
+                    <h3 class="heading">스크린샷</h3> <img src="img/로그인화면.png" alt="DDackDae 스크린샷" class="screenshot">
+                    <h3 class="heading">Live Demo (Azure)</h3> <img src="img/딱대QR.png" alt="Azure QR Code"
+                        class="qrcode"> <a href="https://m.site.naver.com/1TiCD" target="_blank" class="qr-link"> 모바일로
+                        스캔하거나 클릭하여 접속하세요! </a>
+                </div>
+                <div class="project-info">
+                    <h1>딱밤 대학교</h1>
+                    <p class="subtitle">실시간 상호작용(Socket.io) 기반 엔터테인먼트 웹 게임</p>
+                    <h3 class="heading">프로젝트 개요</h3>
+                    <p>교양 수업 중 학우들과 재미로 기획했던 아이디어를 실제로 구현해 본 프로젝트입니다. <br>
+                        <span class="power">실시간 통신</span>을 기반으로 플레이어 간의 <span class="power">상호작용</span>과 승패를 겨루는 엔터테인먼트 게임입니다.
+                    </p>
+                    <h3 class="heading">내 역할</h3>
+                    <p>개인 프로젝트 (기획, 백엔드, 프론트엔드 및 배포 전체 담당)</p>
+                    <h3 class="heading">핵심 기능 및 기술</h3>
+                    <ul>
+                        <li><b>Node.js / Express:</b> 게임 로직 및 승패 계산 <span class="power">서버 구축</span></li>
+                        <li><b>Socket.io:</b> 플레이어 간 <span class="power">실시간 위치</span> 및 데이터 <span class="power">통신 구현</span></li>
+                        <li><b>MSSQL:</b> DB 연동을 통한 승패 기록, '흑기사/백기사' 아이템 로직 처리</li>
+                        <li><b>Azure:</b> 클라우드 플랫폼을 통한 <span class="power">글로벌 웹 서비스 배포</span></li>
+                    </ul>
+                    <h3 class="heading">GitHub (소스 코드)</h3> <a href="https://github.com/dandybearz/ddakdae"
+                        target="_blank" class="github-link"> github.com/YourUsername/DDackDae </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="cluster-modal">
+        <div class="modal-content">
+            <span class="close-button" id="close-cluster-btn">&times;</span>
+            <div class="project-wrapper">
+                <div class="project-visual">
+                    <h3 class="heading">결과물 (예시)</h3> <img src="img/ClusteringAlgorithm.png" alt="Clustering 결과"
+                        class="screenshot">
+                </div>
+                <div class="project-info">
+                    <h1>k-means 분류 알고리즘</h1>
+                    <p class="subtitle">C언어로 직접 구현한 K-Means 머신러닝 알고리즘</p>
+                    <h3 class="heading">프로젝트 개요</h3>
+                    <p>데이터 분석 수업에서 배운 클러스터링 원리를 깊이 이해하고자, Python 라이브러리 없이<br>
+                        <span class="power">순수 C언어</span>만으로  <span class="power">K-Means 알고리즘</span>의 핵심 로직을 직접  <span class="power">구현</span>했습니다.</p>
+                    <h3 class="heading">내 역할</h3>
+                    <p>개인 프로젝트 (알고리즘 설계, C언어 구현 및 결과 분석 전체 담당)</p>
+                    
+                    <h3 class="heading">핵심 로직 (<span id="open-kmeans-btn" class="clickable-heading">K-Means</span>란?)</h3>
+                    
+                    <ul>
+                        <li><b>초기화:</b> 10,000개의 2D 데이터를 랜덤 생성하고, K개의 중심점을 무작위로 선택합니다.</li>
+                        <li><b>할당:</b> 모든 데이터를 가장 가까운 중심점(군집)에 할당합니다.</li>
+                        <li><b>업데이트:</b> 각 군집에 속한 데이터들의 평균값을 계산하여 중심점을 새로 이동시킵니다.</li>
+                        <li><b>반복:</b> 중심점의 위치가 더 이상 변하지 않을 때(수렴)까지 '할당'과 '업데이트'를 반복합니다.</li>
+                    </ul>
+                    <h3 class="heading">사용한 기술</h3>
+                    <div class="tech-tags"> <span>C Language</span> <span>(No External Libraries)</span> </div>
+                    <h3 class="heading">GitHub (소스 코드)</h3> <a href="https://github.com/YourUsername/Clustering-C"
+                        target="_blank" class="github-link"> GitHub에서 코드 보기 </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="io-modal">
+        <div class="modal-content">
+            <span class="close-button" id="close-io-btn">&times;</span>
+            <div class="project-wrapper">
+                <div class="project-visual">
+                    <h3 class="heading">실행 화면 (예시)</h3> <img src="img/IO Contact Directory.png" alt="I/O Directory 스크린샷"
+                        class="screenshot">
+                </div>
+                <div class="project-info">
+                    <h1>파일 영속성 콘솔 주소록</h1>
+                    <p class="subtitle">C와 stdio.h (File I/O)을 이용한 콘솔 주소록 관리 프로그램</p>
+                    <h3 class="heading">프로젝트 개요</h3>
+                    <p>C의 파일 입출력(stdio.h (File I/O)) 기능을 익히고, 데이터를 텍스트 파일에 <br>
+                        <span class="power">영구적</span>으로 <span class="power">저장/로드</span>하는(Persistence) 기본 원리를 <span class="power">구현</span>해보고자 했습니다. </p>
+                    <h3 class="heading">내 역할</h3>
+                    <p>개인 프로젝트 (기획, C 구현 및 파일 I/O 로직 전체 담당)</p>
+                    <h3 class="heading">핵심 기능 (CRUD & File I/O)</h3>
+                    <ul>
+                        <P><b>txt 기반 주소록 로드·저장하는 데이터 영속성 구현</b></P>
+                        <li><b>추가 (Create):</b> 새 연락처(이름, 번호)를 입력받아 메모리와 파일에 추가합니다.</li>
+                        <li><b>검색 (Read):</b> 이름으로 특정 연락처를 검색하여 정보를 출력합니다.</li>
+                        <li><b>수정 (Update):</b> 기존 연락처의 정보를 수정합니다.</li>
+                        <li><b>삭제 (Delete):</b> 특정 연락처를 주소록에서 삭제합니다.</li>
+                    </ul>
+                    <h3 class="heading">사용한 기술</h3>
+                    <div class="tech-tags"> <span>C</span> <span>stdio.h (File I/O)</span> <span>(No External
+                            Libraries)</span> </div>
+                    <h3 class="heading">GitHub (소스 코드)</h3> <a href="https://github.com/YourUsername/IO-Directory-CPP"
+                        target="_blank" class="github-link"> [GitHub에 업로드 예정] </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="email-modal">
+        <div class="modal-content">
+            <span class="close-button" id="close-email-btn">&times;</span>
+            <div class="project-wrapper">
+                <div class="project-visual">
+                    <h3 class="heading">시스템 구성 (예시)</h3> <img src="img/email-sorting-diagram.png"
+                        alt="Email Sorting 시스템 구성도" class="screenshot">
+                </div>
+                <div class="project-info">
+                    <h1>머신러닝 기반 이메일 분류</h1>
+                    <p class="subtitle">TF-IDF와 Gmail API를 활용한 자동 메일 분류 시스템</p>
+                    <h3 class="heading">프로젝트 개요</h3>
+                    <p>매일 쏟아지는 광고성 메일과 중요한 메일을 수동으로 분류하는 번거로움을 해결하고자 했습니다. 
+                        <br>특히 <span class="power">1인</span> 또는 <span class="power">소규모 사업자</span>가 
+                        <span class="power">메일 관리에 소요되는 시간을 절약</span>하고, 
+                        <br>더 중요한 <span class="power">업무에 집중</span>할 수 있도록 돕는 것을 목표로 했습니다.</p>
+                    <h3 class="heading">내 역할 (팀 프로젝트)</h3>
+                    <p>Flask를 이용하여 백엔드 서버를 구축하고 데이터베이스를 연동했으며,<br> 팀 동료가 개발한 TF-IDF 분류 알고리즘 코드를 통합하는 역할을 수행했습니다.</p>
+                    <h3 class="heading">핵심 기능 및 기술</h3>
+                    <ul>
+                        <li><b>자동 분류:</b> Python과 Scikit-learn(TF-IDF)을 이용해 메일 내용을 분석하고, <br>사전 정의된 카테고리(예: 광고, 업무, 개인)로 자동
+                            분류합니다.</li>
+                        <li><b>Gmail API 연동:</b> Google API를 통해 사용자의 Gmail 받은 편지함에 접근하여 <br>메일을 가져오고, 분류 결과에 따라 자동으로 라벨을
+                            적용합니다.</li>
+                        <li><b>한국어 처리:</b> `kiwipiepy` 라이브러리를 사용하여 한국어 텍스트의 형태소를 분석하고 <br>TF-IDF 벡터화의 정확도를 높였습니다.</li>
+                        <li><b>웹 인터페이스:</b> Flask 기반 웹 서버와 HTML/CSS로 사용자 친화적인 프론트엔드 화면을 <br>구성하여 분류 결과를 확인하고 관리할 수 있도록 했습니다.
+                        </li>
+                    </ul>
+                    <h3 class="heading">사용한 기술</h3>
+                    <div class="tech-tags"> <span>Python</span> <span>Flask</span> <span>Scikit-learn (TF-IDF)</span>
+                        <span>kiwipiepy</span> <span>Google API (Gmail)</span> <span>HTML</span> <span>CSS</span> </div>
+                    <h3 class="heading">GitHub (소스 코드)</h3> <a href="https://github.com/YourUsername/Email-Sorting"
+                        target="_blank" class="github-link"> [GitHub에 업로드 예정] </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="modal-nav" id="modal-navigation">
+        <button data-target="about-me-modal">About Me</button>
+        <button data-target="ddackdae-modal">딱밤 대학교</button>
+        <button data-target="cluster-modal">K-means</button>
+        <button data-target="io-modal">주소록</button>
+        <button data-target="email-modal">이메일 분류</button>
+    </div>
+    
+    <div class="modal-overlay" id="kmeans-modal">
+        <div class="modal-content modal-small">
+            <span class="close-button" id="close-kmeans-btn">&times;</span>
+            
+            <div class="info-wrapper">
+                <h2>1. K-means란? (What)</h2>
+                <p>
+                    <b>정의:</b> 전체 데이터를 사용자가 정한 <span class="power">K개의 그룹으로 묶는(군집화) 방법</span>입니다.<br>
+                    <b>목표:</b> '<span class="power">가장 가까운 것</span>끼리' <span class="power">묶는 것</span>이 <span class="power">핵심</span>입니다.
+                </p>
+
+                <h2>2. 왜 하는가? (Why)</h2>
+                <p>
+                    <b>목적:</b> 데이터 속에 숨어있는 <span class="power">'비슷한 그룹(패턴)'</span>을 <span class="power">자동으로 찾아내기</span> 위해서입니다.<br>
+                    <b>예시:</b> 비슷한 성향의 고객 묶기 (마케팅), 비슷한 이미지끼리 분류하기 등.
+                </p>
+
+                <h2>3. 어떻게 하는가? (How)</h2>
+                <p>K-means는 <span class="power">'중심점(평균)'</span>을 찾아가며 그룹을 확정합니다.</p>
+                <ul>
+                    <li><b>1단계 (무작위):</b><br>
+                        데이터를 <span class="power">K개 그룹</span>으로 일단 <span class="power">무작위</span>로 나눕니다.
+                        각 그룹의 <span class="power">'중심점</span>(평균)'을 <span class="power">계산</span>합니다.
+                    </li>
+                    <li><b>2단계 (재조정):</b><br>
+                        모든 데이터가 '현재 가장 <span class="power">가까운 중심점</span>'의 그룹으로 <span class="power">소속을 옮깁니다</span>.
+                    </li>
+                    <li><b>3단계 (반복):</b><br>
+                        그룹 구성원이 바뀌었으니, <span class="power">'중심점</span>'을 <span class="power">다시 계산</span>합니다.<br>
+                        더 이상 <span class="power">그룹 이동이 없을 때까지</span> 2단계와 3단계를 계속 <span class="power">반복</span>합니다.
+                    </li>
+                </ul>
+
+                <h2>4. 새로운 데이터는?</h2>
+                <p>
+                    학습이 끝나고 확정된 K개의 중심점이 있습니다.<br>
+                    새로운 데이터가 들어오면, 이 K개 중심점 중 거리가 가장 가까운 그룹에 자동으로 배정됩니다.
+                </p>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        // 모든 모달 관련 요소들 가져오기
+        const allModals = document.querySelectorAll('.modal-overlay');
+        const modalNav = document.getElementById('modal-navigation');
+        const navButtons = modalNav.querySelectorAll('button');
+        const allCloseButtons = document.querySelectorAll('.close-button');
+
+        // 모달 여는 함수
+        function openModal(modalId) {
+            // 일단 모든 모달과 'active' 클래스 숨기기
+            allModals.forEach(modal => {
+                // K-Means 모달은 닫지 않도록 예외 처리
+                if (modal.id !== 'kmeans-modal') {
+                    modal.style.display = 'none';
+                    modal.classList.remove('modal-open'); // 'About Me' 애니메이션 리셋
+                }
+            });
+            navButtons.forEach(btn => btn.classList.remove('active'));
+
+            // 원하는 모달 찾아서 열기
+            const targetModal = document.getElementById(modalId);
+            if (targetModal) {
+                targetModal.style.display = 'flex';
+                // About Me 모달일 경우 애니메이션 클래스 추가
+                if (modalId === 'about-me-modal') {
+                    targetModal.classList.add('modal-open');
+                }
+            }
+            
+            // 원하는 탐색 버튼 활성화하기
+            const activeButton = modalNav.querySelector(`button[data-target="${modalId}"]`);
+            if (activeButton) {
+                activeButton.classList.add('active');
+            }
+            
+            // 탐색 메뉴 자체를 보여주기
+            modalNav.style.display = 'flex';
+        }
+
+        // 공통 모달 닫는 함수
+        function closeAllModals() {
+            allModals.forEach(modal => {
+                modal.style.display = 'none';
+                modal.classList.remove('modal-open');
+            });
+            // 탐색 메뉴도 숨기기
+            modalNav.style.display = 'none';
+        }
+
+        // 이벤트 리스너(Event Listeners) 연결
+
+        // 메인 페이지의 5개 프로필 아이콘 클릭 시
+        document.getElementById('open-modal-btn').addEventListener('click', () => openModal('about-me-modal'));
+        document.getElementById('open-ddackdae-btn').addEventListener('click', () => openModal('ddackdae-modal'));
+        document.getElementById('open-cluster-btn').addEventListener('click', () => openModal('cluster-modal'));
+        document.getElementById('open-io-btn').addEventListener('click', () => openModal('io-modal'));
+        document.getElementById('open-email-btn').addEventListener('click', () => openModal('email-modal'));
+
+        // 모달 우측 탐색 메뉴의 5개 버튼 클릭 시
+        navButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                const targetModalId = button.dataset.target;
+                openModal(targetModalId);
+            });
+        });
+
+        //모든 'X' 닫기 버튼 클릭 시
+        allCloseButtons.forEach(button => {
+            // K-Means 모달의 닫기 버튼(close-kmeans-btn)은 따로 처리
+            if (button.id !== 'close-kmeans-btn') {
+                button.addEventListener('click', closeAllModals);
+            }
+        });
+
+        // D. 모든 모달의 배경 클릭 시
+        allModals.forEach(modal => {
+            modal.addEventListener('click', (event) => {
+                if (event.target === modal) {
+                    // K-Means 모달은 따로 처리
+                    if (modal.id !== 'kmeans-modal') {
+                        closeAllModals();
+                    }
+                }
+            });
+        });
+
+
+        //K-Means 설명 모달 JS
+        const kmeansModal = document.getElementById('kmeans-modal');
+        const openKmeansBtn = document.getElementById('open-kmeans-btn');
+        const closeKmeansBtn = document.getElementById('close-kmeans-btn');
+
+        // K-Means 텍스트 클릭 시
+        openKmeansBtn.addEventListener('click', () => {
+            kmeansModal.style.display = 'flex';
+        });
+
+        // K-Means 모달 닫기 함수 (이 모달만 닫음)
+        function closeKmeansModal() {
+            kmeansModal.style.display = 'none';
+        }
+
+        // 'X' 버튼 클릭 시
+        closeKmeansBtn.addEventListener('click', closeKmeansModal);
+
+        // 배경 클릭 시
+        kmeansModal.addEventListener('click', (event) => {
+            if (event.target === kmeansModal) {
+                closeKmeansModal();
+            }
+        });
+    </script>
+
+</body>
+
+</html>
